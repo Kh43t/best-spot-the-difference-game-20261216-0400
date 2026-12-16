@@ -3,14 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mirror Isles — Spot the Difference</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='9' fill='none' stroke='%23f2c14e' stroke-width='4'/%3E%3Cline x1='20' y1='20' x2='29' y2='29' stroke='%23f2c14e' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Lantern Atlas — Spot the Difference</title>
+<meta name="description" content="Six hand-painted places, eight hidden differences in each. Spot them all before the lanterns burn down.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='17' y='6' width='14' height='5' rx='2' fill='%238a5a2b'/%3E%3Cellipse cx='24' cy='26' rx='14' ry='15' fill='%23ffb84d'/%3E%3Cellipse cx='24' cy='26' rx='7' ry='15' fill='%23ffe9b0'/%3E%3Crect x='17' y='40' width='14' height='5' rx='2' fill='%238a5a2b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="stage">
-  <canvas id="game" width="1280" height="720" aria-label="Mirror Isles spot the difference game"></canvas>
-</main>
-<script src="game.js"></script>
+<div class="page">
+
+  <header class="hud" id="hud">
+    <div class="brand">
+      <svg class="brand-lantern" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 3v5" stroke="#e8b34b" stroke-width="3" stroke-linecap="round"/>
+        <rect x="17" y="8" width="14" height="5" rx="2" fill="#8a5a2b"/>
+        <ellipse cx="24" cy="26" rx="14" ry="15" fill="#ffb84d"/>
+        <ellipse cx="24" cy="26" rx="8" ry="15" fill="#ffcf7a"/>
+        <ellipse cx="24" cy="26" rx="3.4" ry="15" fill="#ffe9b0"/>
+        <rect x="17" y="40" width="14" height="5" rx="2" fill="#8a5a2b"/>
+        <path d="M24 45v3" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">Lantern Atlas</span>
+        <span class="brand-sub" id="hud-scene">Spot the difference</span>
+      </div>
+    </div>
+
+    <div class="hud-counter" id="hud-counter" aria-live="polite">
+      <span class="counter-big" id="counter-big">8</span>
+      <span class="counter-words" id="counter-words">of 8 left</span>
+      <span class="counter-dots" id="counter-dots" aria-hidden="true"></span>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat">
+        <span class="stat-label">Time</span>
+        <span class="stat-value" id="stat-time">3:00</span>
+        <span class="time-bar"><span class="time-fill" id="time-fill"></span></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Score</span>
+        <span class="stat-value" id="stat-score">0</span>
+        <span class="combo" id="stat-combo"></span>
+      </div>
+    </div>
+
+    <nav class="hud-actions" aria-label="Game actions">
+      <button class="btn btn-hint" id="btn-hint" type="button">
+        Hint <span class="btn-badge" id="hint-count">3</span>
+      </button>
+      <button class="btn" id="btn-magnifier" type="button" aria-pressed="false">Magnifier</button>
+      <button class="btn" id="btn-pause" type="button">Pause</button>
+      <button class="btn" id="btn-mute" type="button" aria-pressed="false">Sound</button>
+      <button class="btn" id="btn-menu" type="button">Atlas</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Title / level select -->
+    <section class="screen screen-title" id="screen-title">
+      <div class="hero">
+        <canvas id="hero-canvas" width="1500" height="560" aria-hidden="true"></canvas>
+        <div class="hero-shade"></div>
+        <div class="hero-copy">
+          <h1>Lantern Atlas</h1>
+          <p class="hero-tag">Six painted places. Eight quiet changes in each.<br>
+          Find every difference before the lanterns burn down.</p>
+          <div class="hero-chips">
+            <span class="chip">Click either panel</span>
+            <span class="chip">3 hints per place</span>
+            <span class="chip">Hold <kbd>Z</kbd> to magnify</span>
+            <span class="chip">Full keyboard play</span>
+          </div>
+        </div>
+      </div>
+      <div class="level-grid" id="level-grid" role="list" aria-label="Choose a place"></div>
+      <p class="title-foot">Progress, stars and best scores are kept on this device.
+      Keys <kbd>1</kbd>–<kbd>6</kbd> jump straight to a place.</p>
+    </section>
+
+    <!-- Play -->
+    <section class="screen screen-play" id="screen-play" hidden>
+      <div class="panels" id="panels">
+        <figure class="panel" id="panel-left">
+          <div class="panel-frame">
+            <canvas id="canvas-left" width="1000" height="860"></canvas>
+          </div>
+          <figcaption>Original</figcaption>
+        </figure>
+        <figure class="panel" id="panel-right">
+          <div class="panel-frame">
+            <canvas id="canvas-right" width="1000" height="860"></canvas>
+          </div>
+          <figcaption>Altered</figcaption>
+        </figure>
+        <div class="toast" id="toast" aria-live="polite"></div>
+
+        <div class="overlay" id="overlay-pause" hidden>
+          <div class="overlay-card">
+            <h2>Paused</h2>
+            <p>The lanterns wait for you.</p>
+            <div class="overlay-actions">
+              <button class="btn btn-primary" id="btn-resume" type="button">Keep looking</button>
+              <button class="btn" id="btn-restart-pause" type="button">Restart place</button>
+              <button class="btn" id="btn-menu-pause" type="button">Back to atlas</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlay-complete" hidden>
+          <div class="overlay-card overlay-complete-card">
+            <h2 id="complete-title">Place complete</h2>
+            <div class="stars" id="complete-stars" aria-label="Star rating"></div>
+            <div class="complete-stats">
+              <div><span class="stat-label">Score</span><strong id="complete-score">0</strong></div>
+              <div><span class="stat-label">Time left</span><strong id="complete-time">0:00</strong></div>
+              <div><span class="stat-label">Mistakes</span><strong id="complete-mistakes">0</strong></div>
+              <div><span class="stat-label">Best</span><strong id="complete-best">0</strong></div>
+            </div>
+            <p class="complete-note" id="complete-note"></p>
+            <div class="overlay-actions">
+              <button class="btn btn-primary" id="btn-next" type="button">Next place</button>
+              <button class="btn" id="btn-replay" type="button">Replay</button>
+              <button class="btn" id="btn-menu-complete" type="button">Atlas</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlay-fail" hidden>
+          <div class="overlay-card">
+            <h2>The lanterns burned down</h2>
+            <p id="fail-note">A few differences are still hiding.</p>
+            <div class="overlay-actions">
+              <button class="btn btn-primary" id="btn-retry" type="button">Try again</button>
+              <button class="btn" id="btn-menu-fail" type="button">Back to atlas</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="keybar" id="keybar">
+    <span><kbd>←↑↓→</kbd>/<kbd>WASD</kbd> aim</span>
+    <span><kbd>Enter</kbd> mark</span>
+    <span><kbd>Tab</kbd> switch panel</span>
+    <span><kbd>H</kbd> hint</span>
+    <span><kbd>Z</kbd> magnifier</span>
+    <span><kbd>R</kbd> restart</span>
+    <span><kbd>P</kbd> pause</span>
+    <span><kbd>M</kbd> mute</span>
+  </footer>
+</div>
+
+<script src="painter.js"></script>
+<script src="scenes.js"></script>
+<script src="audio.js"></script>
+<script src="engine.js"></script>
 </body>
 </html>

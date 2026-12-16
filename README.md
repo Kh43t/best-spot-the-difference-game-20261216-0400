@@ -1,77 +1,69 @@
-# Mirror Isles — Spot the Difference
+# Lantern Atlas — Spot the Difference
 
-[![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/c/best-spot-the-difference-game-20261216-0400)
-[![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/Kh43t/best-spot-the-difference-game-20261216-0400/rank.svg)](https://make.fun/c/best-spot-the-difference-game-20261216-0400)
-[![reward](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/Kh43t/best-spot-the-difference-game-20261216-0400/reward.svg)](https://make.fun/c/best-spot-the-difference-game-20261216-0400)
+[![make.fun bounty](https://img.shields.io/badge/make.fun-best--spot--the--difference--game-ffb84d)](https://make.fun/c/best-spot-the-difference-game-20261216-0400)
 
-An entry for the [make.fun competition "Make the best spot the difference game"](https://make.fun/c/best-spot-the-difference-game-20261216-0400).
+Six hand-painted places, eight quiet changes hidden in each. The two
+panels sit side by side in wood-and-gold frames — click either one
+where something changed, and a pulsing gold ring marks it on both.
+Find all eight before the lanterns burn down.
 
-Two pictures, eight secrets. **Mirror Isles** is a spot-the-difference voyage
-across five hand-painted scenes — every pixel drawn live in code with the
-Canvas 2D API. No image files, no fonts, no libraries, no network: open
-`game/index.html` and play.
+![Kyoto Lantern Street, three differences found](screenshots/1-cover.jpg)
+
+## The places
+
+1. **Kyoto Lantern Street** — dusk canal, torii, paper lanterns, a cat
+2. **Pirate Cove Sunset** — galleon at anchor, gold on the sand
+3. **Alpine Village Snow** — chalets, a gondola, the aurora
+4. **Desert Caravan Night** — camels crossing under a huge moon
+5. **Coral Reef Lagoon** — a turtle, clownfish, sunken gold
+6. **Parisian Café Morning** — dawn rooftops and café terraces
+
+Every scene is painted procedurally on canvas at runtime — gradients,
+glow, water reflections, layered silhouettes, drifting petals / snow /
+fireflies / bubbles. No images, no libraries, no network.
 
 ## How to play
 
-Each level shows two near-identical pictures side by side (panels **A** and
-**B**). Eight differences are hiding between them — a sail that changed
-colour, an owl that flew away, a camel that wandered into the oasis market.
+- **Click / tap** either panel where the pictures differ. Found
+  differences get a gold ring and a check on both panels; the counter
+  up top always shows how many are left.
+- **Wrong clicks** cost 150 points and 5 seconds, and reset your combo.
+- **Combos**: finds in quick succession earn +200, +400, … and the
+  chime climbs a pentatonic ladder.
+- **Hints** (3 per place, −200 points) ring one hiding difference.
+- **Magnifier**: hold `Z` or toggle the button for a 2× brass lens.
+- **Keyboard**: arrows / `WASD` aim the reticle, `Enter` marks,
+  `Tab` switches panel, `H` hint, `R` restart, `P`/`Esc` pause,
+  `M` mute, `1`–`6` jump to a place.
+- Finish to earn 1–3 stars (accuracy + time left), unlock the next
+  place, and bank a time bonus. Progress, stars and best scores are
+  kept in `localStorage`.
+- All sound is synthesised with WebAudio — chimes, buzzes, a fanfare
+  and a soft ambient pad per place. No audio files.
 
-- **Click either panel** where the pictures differ. A correct spot rings the
-  difference in gold on *both* panels and scores points; longer streaks build
-  a combo multiplier.
-- **Wrong clicks** cost 25 points and reset your combo, so look before you tap.
-- The counter at the top tracks how many differences are left, with progress
-  dots for each one found.
-- Finish a level to earn 1–3 stars based on mistakes and hints used, plus a
-  speed bonus for fast eyes. Stars, best scores and unlocked levels are saved
-  in `localStorage`.
+Deep links work too: `?scene=4` opens the reef, `?scene=0&found=0,2,4`
+stages a mid-game board.
 
-## The five isles
+## Code map
 
-1. **Harbor at Dusk** — a sunset port with a lighthouse, festival lanterns
-   and a sailboat whose sail is not quite the same colour twice.
-2. **The Firefly Hollow** — a magic forest cottage, glowing mushrooms, an
-   owl, and a butterfly that only visits one picture.
-3. **Neon Alley Rain** — a rain-slick alley of neon signs, puddle
-   reflections, a vending machine and a very suspicious cat.
-4. **Oasis Market** — desert tents, bunting, amphora jars, a patterned
-   carpet and one uninvited camel.
-5. **Aurora Village** — snow cabins under dancing aurora ribbons, a snowman,
-   gift boxes and a deer in the clearing.
+| File | Job |
+| --- | --- |
+| `game/index.html` | HUD, title screen, panels, overlays |
+| `game/style.css` | Dark gallery wall, wood-gold frames, huge counter |
+| `game/scenes.js` | The six places: difference data + one paint function each |
+| `game/painter.js` | Shared canvas primitives (sky, glow, trees, lanterns, water, grain) |
+| `game/audio.js` | WebAudio synth: chimes, buzz, fanfare, ambient pad |
+| `game/engine.js` | State, timer, scoring, input, markers, particles, progress |
+| `main.ts` | Copies `game/` + `screenshots/` to the output dir, writes `dossier.json` |
 
-Every scene is procedural: layered gradients, seeded stars and particles
-(identical in both panels, so only the real differences differ), glow,
-reflections, grain and vignette — painted fresh each time the level loads.
+Run the entry build with:
 
-## Controls
+```sh
+MAKEFUN_OUTPUT_DIR=/tmp/lantern-out node main.ts
+```
 
-| Action | Mouse / touch | Keyboard |
-| --- | --- | --- |
-| Mark a difference | Click / tap either panel | Arrow keys or WASD move the reticle, Enter / Space marks |
-| Hint (3 per level) | Hint button | `H` |
-| Magnifier lens | Magnifier button, then hover | `Z` or `L` toggles |
-| Pause | Pause button | `P` or `Esc` |
-| Restart level | Restart button | `R` |
-| Mute / unmute | Sound button | `M` |
-| Choose level (title) | Click a level card | `1`–`5` |
+Or just open `game/index.html` in a browser.
 
-## Features
+## License
 
-- 5 richly detailed procedural scenes × 8 differences each
-- Pulsing gold markers with check badges on both panels
-- Combo scoring, wrong-click penalty, timer, speed bonus
-- 3 hints per level (glowing ring on both panels), magnifier lens
-- Full keyboard play with an on-screen reticle
-- Synthesised WebAudio sound effects (no audio files)
-- Star ratings, best scores and level unlocks saved locally
-- Responsive 16:9 stage that scales crisply to any viewport (HiDPI aware)
-
-## Tech
-
-Static HTML/CSS/JS in `game/`. The entry point `main.ts` copies `game/` and
-`screenshots/` into the output directory and writes `dossier.json` via the
-vendored make.fun kit (`vendor/makefun-game.ts`).
-
-Screenshot states can be reproduced with query parameters, e.g.
-`game/index.html?shot=play&level=1&found=3` or `?shot=complete&level=1`.
+MIT — see [LICENSE](LICENSE).

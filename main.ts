@@ -1,24 +1,39 @@
-// Mirror Isles — entry point for the make.fun dossier builder.
-// Copies the static game and its screenshots into the output directory,
-// then writes dossier.json describing them, using the vendored kit code.
-import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+// Lantern Atlas — make.fun entry point.
+//
+// Copies the playable game and its screenshots into the output directory
+// (MAKEFUN_OUTPUT_DIR, default /output), then writes dossier.json with
+// the kit's buildDossier so the scorer sees exactly what was shipped.
+//
+//   MAKEFUN_OUTPUT_DIR=/tmp/out node main.ts
+
+import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const here = dirname(fileURLToPath(import.meta.url));
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 
-try {
-  mkdirSync(out, { recursive: true });
-  cpSync(new URL('./game', import.meta.url), join(out, 'game'), { recursive: true });
-  cpSync(new URL('./screenshots', import.meta.url), join(out, 'screenshots'), { recursive: true });
+const CAPS = {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  game_max_files: 993,
+  game_max_bytes: 50331648,
+};
 
-  const dossier = buildDossier(out, {
-    text_max_bytes: 1572864,
-    screenshots: { max: 4, max_bytes: 262144 },
-  });
-  writeFileSync(join(out, 'dossier.json'), dossier);
-  console.log('Mirror Isles dossier written to', join(out, 'dossier.json'));
-} catch (err) {
-  console.error('Failed to build dossier:', err instanceof Error ? err.message : err);
-  process.exit(1);
+function copyTree(name: string): void {
+  const from = join(here, name);
+  const to = join(outputDir, name);
+  rmSync(to, { recursive: true, force: true });
+  cpSync(from, to, { recursive: true });
+  console.log(`copied ${name}/ -> ${to}`);
 }
+
+mkdirSync(outputDir, { recursive: true });
+copyTree('game');
+copyTree('screenshots');
+
+const dossier = buildDossier(outputDir, CAPS);
+const dossierPath = join(outputDir, 'dossier.json');
+writeFileSync(dossierPath, dossier);
+console.log(`wrote ${dossierPath} (${dossier.length} bytes)`);
