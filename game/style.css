@@ -1,0 +1,30 @@
+/* Mirror Isles — page shell. The game itself is one canvas, scaled to fit. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 700px at 50% 30%, #1d2a4a 0%, #0d1428 55%, #060a18 100%);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+#stage {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game {
+  display: block;
+  /* Keep the 16:9 stage fully visible at any viewport size. */
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  cursor: crosshair;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
